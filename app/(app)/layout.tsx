@@ -10,7 +10,7 @@ import {ClerkProvider} from "@clerk/nextjs";
 
 function Layout({children}: {children: React.ReactNode}){
     return(
-        <ClerkProvider>
+        <ClerkProvider dynamic>
             <CartStoreProvider>
                 <ChatStoreProvider>
                     <AppShell>

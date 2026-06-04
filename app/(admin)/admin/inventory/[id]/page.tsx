@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useState, useEffect } from "react";
 import Link from "next/link";
 import {
   useDocument,
@@ -15,35 +15,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   PublishButton,
   RevertButton,
   ImageUploader,
   DeleteButton,
 } from "@/components/admin";
+import { cn } from "@/lib/utils";
 
-const MATERIALS = [
-  { value: "wood", label: "Wood" },
-  { value: "metal", label: "Metal" },
-  { value: "fabric", label: "Fabric" },
-  { value: "leather", label: "Leather" },
-  { value: "glass", label: "Glass" },
-];
-
-const COLORS = [
-  { value: "black", label: "Black" },
-  { value: "white", label: "White" },
-  { value: "oak", label: "Oak" },
-  { value: "walnut", label: "Walnut" },
-  { value: "grey", label: "Grey" },
-  { value: "natural", label: "Natural" },
-];
+interface FilterOption {
+  value: string;
+  label: string;
+}
 
 // Field editor components
 function NameEditor(handle: DocumentHandle) {
@@ -120,49 +102,73 @@ function StockEditor(handle: DocumentHandle) {
   );
 }
 
-function MaterialEditor(handle: DocumentHandle) {
+function MaterialEditor(handle: DocumentHandle & { options: FilterOption[] }) {
   const { data: material } = useDocument({ ...handle, path: "material" });
   const editMaterial = useEditDocument({ ...handle, path: "material" });
 
+  const raw = material as string[] | string | null | undefined;
+  const selected = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+  const toggle = (value: string) => {
+    const next = selected.includes(value)
+      ? selected.filter((v) => v !== value)
+      : [...selected, value];
+    editMaterial(next);
+  };
+
   return (
-    <Select
-      value={(material as string) ?? ""}
-      onValueChange={(value) => editMaterial(value)}
-    >
-      <SelectTrigger>
-        <SelectValue placeholder="Select material" />
-      </SelectTrigger>
-      <SelectContent>
-        {MATERIALS.map((m) => (
-          <SelectItem key={m.value} value={m.value}>
-            {m.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex flex-wrap gap-1.5">
+      {handle.options.map((m) => (
+        <button
+          key={m.value}
+          type="button"
+          onClick={() => toggle(m.value)}
+          className={cn(
+            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            selected.includes(m.value)
+              ? "border-accent bg-accent text-accent-foreground"
+              : "border-border bg-background text-muted-foreground hover:border-accent/60 hover:text-foreground",
+          )}
+        >
+          {m.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
-function ColorEditor(handle: DocumentHandle) {
+function ColorEditor(handle: DocumentHandle & { options: FilterOption[] }) {
   const { data: color } = useDocument({ ...handle, path: "color" });
   const editColor = useEditDocument({ ...handle, path: "color" });
 
+  const raw = color as string[] | string | null | undefined;
+  const selected = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+  const toggle = (value: string) => {
+    const next = selected.includes(value)
+      ? selected.filter((v) => v !== value)
+      : [...selected, value];
+    editColor(next);
+  };
+
   return (
-    <Select
-      value={(color as string) ?? ""}
-      onValueChange={(value) => editColor(value)}
-    >
-      <SelectTrigger>
-        <SelectValue placeholder="Select color" />
-      </SelectTrigger>
-      <SelectContent>
-        {COLORS.map((c) => (
-          <SelectItem key={c.value} value={c.value}>
-            {c.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex flex-wrap gap-1.5">
+      {handle.options.map((c) => (
+        <button
+          key={c.value}
+          type="button"
+          onClick={() => toggle(c.value)}
+          className={cn(
+            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            selected.includes(c.value)
+              ? "border-accent bg-accent text-accent-foreground"
+              : "border-border bg-background text-muted-foreground hover:border-accent/60 hover:text-foreground",
+          )}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -239,6 +245,18 @@ function ProductStoreLink(handle: DocumentHandle) {
 
 function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
   const { data: name } = useDocument({ ...handle, path: "name" });
+  const [materials, setMaterials] = useState<FilterOption[]>([]);
+  const [colors, setColors] = useState<FilterOption[]>([]);
+
+  useEffect(() => {
+    fetch("/api/admin/filters")
+      .then((r) => r.json())
+      .then((data) => {
+        setMaterials(data.materials ?? []);
+        setColors(data.colors ?? []);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -300,7 +318,7 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="price">Price (£)</Label>
+                <Label htmlFor="price">Price ($)</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <PriceEditor {...handle} />
                 </Suspense>
@@ -323,13 +341,13 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
               <div className="space-y-2">
                 <Label>Material</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
-                  <MaterialEditor {...handle} />
+                  <MaterialEditor {...handle} options={materials} />
                 </Suspense>
               </div>
               <div className="space-y-2">
                 <Label>Color</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
-                  <ColorEditor {...handle} />
+                  <ColorEditor {...handle} options={colors} />
                 </Suspense>
               </div>
               <div className="space-y-2 sm:col-span-2">

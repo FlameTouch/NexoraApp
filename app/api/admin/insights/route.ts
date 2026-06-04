@@ -161,10 +161,10 @@ export async function GET() {
     // Use calculated insights without AI
     const insights = {
       salesTrends: {
-        summary: `Revenue this week: £${currentRevenue.toFixed(2)} (${revenueChange > 0 ? "+" : ""}${revenueChange.toFixed(1)}% vs last week). ${revenuePeriod.currentOrderCount || 0} orders placed with an average value of £${avgOrderValue.toFixed(2)}.`,
+        summary: `Revenue this week: $${currentRevenue.toFixed(2)} (${revenueChange > 0 ? "+" : ""}${revenueChange.toFixed(1)}% vs last week). ${revenuePeriod.currentOrderCount || 0} orders placed with an average value of $${avgOrderValue.toFixed(2)}.`,
         highlights: [
           `${revenuePeriod.currentOrderCount || 0} orders this week`,
-          `Average order value: £${avgOrderValue.toFixed(2)}`,
+          `Average order value: $${avgOrderValue.toFixed(2)}`,
           topProducts[0]
             ? `Top seller: ${topProducts[0].name} (${topProducts[0].totalQuantity} units)`
             : "No sales data yet",

@@ -11,8 +11,8 @@ export interface SearchProduct {
     priceFormatted: string | null;
     category: string | null;
     categorySlug: string | null;
-    material: string | null;
-    color: string | null;
+    material: string | string[] | null;
+    color: string | string[] | null;
     dimensions: string | null;
     stockCount: number;
     stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "unknown";

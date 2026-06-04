@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Grid2x2 } from "lucide-react";
 import { useRef, useEffect } from "react";
+import { cn } from "@/lib/utils";
 import type { ALL_CATEGORIES_QUERYResult } from "@/sanity.types";
 
 interface CategoryTilesProps {
@@ -11,99 +12,90 @@ interface CategoryTilesProps {
   activeCategory?: string;
 }
 
-export function CategoryTiles({
-  categories,
-  activeCategory,
-}: CategoryTilesProps) {
+export function CategoryTiles({ categories, activeCategory }: CategoryTilesProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     };
-
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
   return (
-    <div className="relative">
-      <div
-        ref={scrollRef}
-        className="flex gap-4 overflow-x-auto py-4 pl-8 pr-4 sm:pl-12 sm:pr-6 lg:pl-10 lg:pr-8 scrollbar-hide scroll-smooth"
+    <div
+      ref={scrollRef}
+      className="flex gap-3 overflow-x-auto py-4 pl-4 pr-4 sm:pl-6 lg:pl-8 scrollbar-hide scroll-smooth"
+    >
+      {/* All Products */}
+      <Link
+        href="/"
+        className={cn(
+          "group relative shrink-0 overflow-hidden rounded-lg transition-all duration-200",
+          !activeCategory
+            ? "ring-2 ring-accent ring-offset-2 ring-offset-background"
+            : "hover:ring-1 hover:ring-border hover:ring-offset-1",
+        )}
       >
-        {/* All Products tile */}
-        <Link
-          href="/"
-          className={`group relative flex-shrink-0 overflow-hidden rounded-xl transition-all duration-300 ${
-            !activeCategory
-              ? "ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-900"
-              : "hover:ring-2 hover:ring-zinc-300 hover:ring-offset-2 dark:hover:ring-zinc-600 dark:hover:ring-offset-zinc-900"
-          }`}
-        >
-          <div className="relative h-32 w-56 sm:h-56 sm:w-80">
-            <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-900 dark:from-zinc-700 dark:to-zinc-800" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Grid2x2 className="h-12 w-12 text-white/60 transition-transform duration-300 group-hover:scale-110" />
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <span className="text-base font-semibold text-white drop-shadow-md">
-                All Products
-              </span>
-            </div>
+        <div className="relative h-28 w-48 sm:h-44 sm:w-72">
+          <div className="absolute inset-0 bg-foreground" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Grid2x2 className="h-10 w-10 text-background/50 transition-transform duration-300 group-hover:scale-110" />
           </div>
-        </Link>
+          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-3">
+            <span className="text-sm font-semibold text-white">All Products</span>
+          </div>
+          {!activeCategory && (
+            <div className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent" />
+          )}
+        </div>
+      </Link>
 
-        {/* Category tiles */}
-        {categories.map((category) => {
-          const isActive = activeCategory === category.slug;
-          const imageUrl = category.image?.asset?.url;
+      {/* Category tiles */}
+      {categories.map((category) => {
+        const isActive = activeCategory === category.slug;
+        const imageUrl = category.image?.asset?.url;
 
-          return (
-            <Link
-              key={category._id}
-              href={`/?category=${category.slug}`}
-              className={`group relative flex-shrink-0 overflow-hidden rounded-xl transition-all duration-300 ${
-                isActive
-                  ? "ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-900"
-                  : "hover:ring-2 hover:ring-zinc-300 hover:ring-offset-2 dark:hover:ring-zinc-600 dark:hover:ring-offset-zinc-900"
-              }`}
-            >
-              <div className="relative h-32 w-56 sm:h-56 sm:w-80">
-                {imageUrl ? (
-                  <Image
-                    src={imageUrl}
-                    alt={category.title ?? "Category"}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-amber-500 to-orange-600" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/80" />
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <span className="text-base font-semibold text-white drop-shadow-md">
-                    {category.title}
-                  </span>
-                </div>
-                {isActive && (
-                  <div className="absolute top-2 right-2">
-                    <span className="flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
-                    </span>
-                  </div>
-                )}
+        return (
+          <Link
+            key={category._id}
+            href={`/?category=${category.slug}`}
+            className={cn(
+              "group relative shrink-0 overflow-hidden rounded-lg transition-all duration-200",
+              isActive
+                ? "ring-2 ring-accent ring-offset-2 ring-offset-background"
+                : "hover:ring-1 hover:ring-border hover:ring-offset-1",
+            )}
+          >
+            <div className="relative h-28 w-48 sm:h-44 sm:w-72">
+              {imageUrl ? (
+                <Image
+                  src={imageUrl}
+                  alt={category.title ?? "Category"}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-accent/80" />
+              )}
+              <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-3">
+                <span className="text-sm font-semibold text-white">
+                  {category.title}
+                </span>
               </div>
-            </Link>
-          );
-        })}
-      </div>
+              {isActive && (
+                <div className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent" />
+              )}
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

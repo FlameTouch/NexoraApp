@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexoraApp – Prezentacja Dyplomowa</title>
+<style>
+  :root {
+    --gold: #F5B800;
+    --gold-dark: #D9A200;
+    --dark: #1C1C1C;
+    --gray: #6B6B6B;
+    --light-gray: #F4F4F4;
+    --white: #FFFFFF;
+    --border: #E0E0E0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #2a2a2a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .presentation {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ─── SLIDE BASE ─── */
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none;
+    background: var(--white);
+    flex-direction: column;
+  }
+  .slide.active { display: flex; }
+
+  /* ─── HEADER BAR ─── */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 36px;
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    font-size: 13px;
+    color: var(--gray);
+    flex-shrink: 0;
+  }
+  .slide-header .logo-text {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: -0.5px;
+  }
+  .slide-header .page-num {
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  /* ─── FOOTER ─── */
+  .slide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 36px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--gray);
+  }
+  .slide-footer .univ {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 12px;
+  }
+  .univ-badge {
+    width: 28px; height: 28px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 11px; color: var(--white);
+  }
+
+  /* ─── SLIDE BODY ─── */
+  .slide-body {
+    flex: 1;
+    padding: 32px 48px;
+    overflow: hidden;
+  }
+
+  /* ─── SECTION TITLE ─── */
+  .section-title {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 24px;
+    line-height: 1.1;
+  }
+  .section-title.dark { color: var(--dark); }
+
+  .subtitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  .text-body {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  ul.feat {
+    list-style: none;
+    padding: 0;
+  }
+  ul.feat li {
+    font-size: 13px;
+    color: var(--gray);
+    padding: 4px 0 4px 18px;
+    position: relative;
+    line-height: 1.5;
+  }
+  ul.feat li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 900;
+  }
+
+  .gold-line {
+    width: 60px; height: 4px;
+    background: var(--gold);
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  /* ─── SLIDE 1: TITLE ─── */
+  .slide-title-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .title-left {
+    flex: 1;
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .title-right {
+    width: 420px;
+    background: var(--gold);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 40px;
+    gap: 16px;
+  }
+  .main-title {
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--dark);
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+  .main-sub {
+    font-size: 18px;
+    color: var(--gray);
+    font-weight: 400;
+    margin-bottom: 28px;
+  }
+  .info-box {
+    background: var(--light-gray);
+    border-left: 4px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+  }
+  .info-box p {
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 2.0;
+  }
+  .info-box p span {
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .title-right-icon {
+    font-size: 80px;
+    line-height: 1;
+  }
+  .title-right h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--white);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .title-right p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ─── TWO COLUMN LAYOUT ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    height: calc(100% - 64px);
+  }
+  .two-col.wide { grid-template-columns: 1.2fr 0.8fr; }
+  .two-col.reverse { grid-template-columns: 0.8fr 1.2fr; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--light-gray);
+    border-radius: 8px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--gold);
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .card p, .card li {
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { padding: 2px 0 2px 14px; position: relative; }
+  .card ul li::before { content: "→"; position: absolute; left: 0; color: var(--gold); font-size: 11px; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* ─── TECH BADGES ─── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .tech-badge {
+    background: var(--light-gray);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .tech-badge .ver {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--gray);
+    display: block;
+    margin-top: 2px;
+  }
+  .tech-badge.highlight {
+    background: var(--gold);
+    color: var(--white);
+    border-color: var(--gold);
+  }
+  .tech-badge.highlight .ver { color: rgba(255,255,255,0.8); }
+
+  /* ─── DIAGRAM / ARCH ─── */
+  .arch-box {
+    background: var(--dark);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  .arch-layer {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .arch-layer-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .arch-layer h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 2px;
+  }
+  .arch-layer p {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.4;
+  }
+
+  /* ─── MODULE BOX ─── */
+  .module-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .module-box {
+    flex: 1;
+    background: var(--light-gray);
+    border-top: 3px solid var(--gold);
+    border-radius: 0 0 6px 6px;
+    padding: 14px 12px;
+  }
+  .module-box .num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .module-box h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .module-box p {
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: var(--gold);
+    border-radius: 8px;
+    padding: 20px 24px;
+    color: var(--white);
+  }
+  .highlight-box h3 {
+    font-size: 16px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .highlight-box p {
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+  .highlight-box ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+  }
+  .highlight-box ul li {
+    font-size: 12px;
+    padding: 3px 0 3px 14px;
+    position: relative;
+    opacity: 0.9;
+    line-height: 1.5;
+  }
+  .highlight-box ul li::before { content: "✓"; position: absolute; left: 0; font-weight: 900; }
+
+  /* ─── STAT CIRCLE ─── */
+  .stat-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    flex: 1;
+    text-align: center;
+    padding: 16px 10px;
+    background: var(--light-gray);
+    border-radius: 8px;
+  }
+  .stat-box .stat-num {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-box .stat-label {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  /* ─── NAVIGATION ─── */
+  .nav-controls {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(0,0,0,0.75);
+    padding: 10px 20px;
+    border-radius: 30px;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: var(--gold);
+    color: var(--white);
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--gold-dark); }
+  .nav-btn:disabled { background: #555; cursor: default; }
+  .nav-counter {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 60px;
+    text-align: center;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .nav-dot.active { background: var(--gold); }
+
+  /* ─── KEYBOARD HINT ─── */
+  .key-hint {
+    position: fixed;
+    bottom: 24px;
+    right: 30px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ─── DIVIDER ─── */
+  hr.gold { border: none; border-top: 3px solid var(--gold); margin: 12px 0; width: 50px; }
+
+  /* ─── THANK YOU SLIDE ─── */
+  .thanks-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .thanks-title {
+    font-size: 100px;
+    font-weight: 900;
+    color: var(--dark);
+    letter-spacing: -4px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="presentation" id="pres">
+
+  <!-- ════════════════════════════════════════
+       SLIDE 1: TITLE
+  ════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="slide-title-body">
+      <div class="title-left">
+        <div class="main-title">Nexora<br>App</div>
+        <div class="main-sub">Platforma e-commerce z asystentem AI</div>
+        <div class="info-box">
+          <p><span>Autor:</span> [Imię i Nazwisko]</p>
+          <p><span>Numer albumu:</span> [XXXXX]</p>
+          <p><span>Kierunek:</span> Informatyka</p>
+          <p><span>Promotor:</span> [dr inż. ...]</p>
+        </div>
+      </div>
+      <div class="title-right">
+        <div class="title-right-icon">🛋️</div>
+        <h2>Premium Furniture<br>E-commerce</h2>
+        <p>Next.js 16 · Sanity CMS<br>Clerk · Stripe · AI Claude</p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 2: CEL PROJEKTU
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">2 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col wide">
+        <div>
+          <div class="section-title">„NexoraApp"</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Cel projektu:</div>
+          <p class="text-body">
+            Stworzenie nowoczesnej platformy e-commerce dla sklepu meblowego premium,
+            która łączy przeglądanie produktów z inteligentnym asystentem zakupowym opartym na AI.
+          </p>
+          <div class="subtitle">Założenia:</div>
+          <ul class="feat">
+            <li>Intuicyjny sklep z filtrami, wyszukiwaniem i carousel produktów wyróżnionych</li>
+            <li>Asystent zakupowy AI (Claude Sonnet) — rozumie kontekst, rekomenduje produkty</li>
+            <li>Bezpieczne płatności przez Stripe, zarządzanie zamówieniami</li>
+            <li>System recenzji produktów z oceną gwiazdkową</li>
+            <li>Panel administracyjny z analizą sprzedaży i zarządzaniem magazynem</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="highlight-box">
+            <h3>Główna innowacja</h3>
+            <p>Asystent AI rozumie pytania w języku naturalnym, przeszukuje katalog produktów i odpowiada z linkami do konkretnych mebli — jak prawdziwy doradca sklepowy.</p>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box"><div class="stat-num">6</div><div class="stat-label">kategorii<br>mebli</div></div>
+            <div class="stat-box"><div class="stat-num">AI</div><div class="stat-label">asystent<br>Claude</div></div>
+            <div class="stat-box"><div class="stat-num">CMS</div><div class="stat-label">Sanity<br>real-time</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 3: OPIS APLIKACJI
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">3 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="section-title">Opis aplikacji</div>
+      <div class="gold-line"></div>
+      <div class="module-row">
+        <div class="module-box">
+          <div class="num">01</div>
+          <h4>Katalog produktów</h4>
+          <p>Przeglądanie mebli z filtrami po kategorii, materiale, kolorze i cenie. Carousel produktów wyróżnionych na stronie głównej.</p>
+        </div>
+        <div class="module-box">
+          <div class="num">02</div>
+          <h4>AI Asystent zakupowy</h4>
+          <p>Chat z Claude Sonnet 4.5 — asystent rozumie pytania, wyszukuje produkty, sprawdza dostępność i historię zamówień.</p>
+        </div>
+        <div class="module-box">
+          <div class="num">03</div>
+          <h4>Koszyk i płatności</h4>
+          <p>Koszyk zarządzany przez Zustand. Płatności przez Stripe Checkout. Potwierdzenia i historia zamówień.</p>
+        </div>
+        <div class="module-box">
+          <div class="num">04</div>
+          <h4>Recenzje produktów</h4>
+          <p>Użytkownicy oceniają produkty 1–5 gwiazdkami. Recenzje przechowywane w Sanity CMS. Zarządzanie z panelu admina.</p>
+        </div>
+        <div class="module-box">
+          <div class="num">05</div>
+          <h4>Panel administracyjny</h4>
+          <p>Zarządzanie produktami, zamówieniami i recenzjami. Analityka sprzedaży z automatycznymi rekomendacjami.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 4: KATALOG PRODUKTÓW
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">4 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div>
+          <div class="section-title">Katalog produktów</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Przeglądanie:</div>
+          <ul class="feat">
+            <li>Carousel produktów wyróżnionych na stronie głównej</li>
+            <li>Kafelki kategorii (sofy, stoły, krzesła, przechowywanie, oświetlenie, łóżka)</li>
+            <li>Siatka produktów z podglądem zdjęć, ceny i dostępności</li>
+          </ul>
+          <div class="subtitle">Filtrowanie i wyszukiwanie:</div>
+          <ul class="feat">
+            <li>Wyszukiwanie tekstowe po nazwie i opisie produktu</li>
+            <li>Filtry: kategoria, materiał (drewno, metal, tkanina, skóra, szkło), kolor, cena</li>
+            <li>Sortowanie: nazwa, cena rosnąco / malejąco, trafność</li>
+            <li>Filtr dostępności: tylko produkty w magazynie</li>
+          </ul>
+          <div class="subtitle">Strona produktu:</div>
+          <ul class="feat">
+            <li>Galeria zdjęć, wymiary, materiał, kolor, stan magazynowy</li>
+            <li>Przycisk „Dodaj do koszyka" z informacją o liczbie sztuk</li>
+            <li>Sekcja recenzji z ocenami użytkowników</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="arch-box">
+            <div style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;margin-bottom:4px;">PRZEPŁYW DANYCH – KATALOG</div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>Sanity CMS</h4><p>Produkty, kategorie, zdjęcia, stany magazynowe w czasie rzeczywistym (Live API)</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>GROQ Queries</h4><p>Filtrowanie po kategorii, materiale, kolorze, cenie — po stronie CMS</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>Next.js Server Components</h4><p>SSR — produkty renderowane na serwerze dla SEO i szybkości</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>React + Embla Carousel</h4><p>Carousel produktów wyróżnionych z autoplay</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 5: AI ASYSTENT
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">5 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div>
+          <div class="section-title">AI Asystent zakupowy</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Funkcjonalność:</div>
+          <ul class="feat">
+            <li>Chat z asystentem Claude Sonnet 4.5 (Anthropic) przez Vercel AI SDK</li>
+            <li>Rozumie pytania w języku naturalnym: „Pokaż skórzane sofy do 2000 zł"</li>
+            <li>Narzędzie <code style="background:#eee;padding:1px 4px;border-radius:3px;font-size:11px">searchProducts</code> — przeszukuje katalog z filtrami</li>
+            <li>Narzędzie <code style="background:#eee;padding:1px 4px;border-radius:3px;font-size:11px">getMyOrders</code> — historia zamówień (tylko dla zalogowanych)</li>
+          </ul>
+          <div class="subtitle">Różnorodność zapytań:</div>
+          <ul class="feat">
+            <li>Rekomendacje podobnych produktów z wykluczeniem konkretnego przedmiotu</li>
+            <li>Informacje o dostępności i stanach magazynowych</li>
+            <li>Status zamówień i śledzenie przesyłki</li>
+          </ul>
+          <div class="subtitle">Bezpieczeństwo:</div>
+          <ul class="feat">
+            <li>Sesje rozmów niezapisywane — pełna prywatność użytkownika</li>
+            <li>Narzędzia dostępne tylko gdy logika biznesowa na to pozwala</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="highlight-box">
+            <h3>Przykład działania</h3>
+            <p style="font-style:italic;margin-bottom:10px;">„Pokaż mi dębowe stoły jadalne z drewna pod 3000 zł"</p>
+            <ul>
+              <li>Asystent wywołuje searchProducts: category="tables", material="wood", color="oak", maxPrice=3000</li>
+              <li>Zwraca listę z cenami, linkami i stanem magazynowym</li>
+              <li>Sugeruje podobne produkty jeśli brak wyników</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>ToolLoopAgent (Vercel AI SDK)</h3>
+            <ul>
+              <li>Model: claude-sonnet-4.5 via gateway</li>
+              <li>Instrukcje systemu: formatowanie wyników, reguły filtrowania</li>
+              <li>Pętla narzędziowa — asystent może wywołać narzędzie wielokrotnie</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 6: KOSZYK I PŁATNOŚCI
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">6 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div>
+          <div class="section-title">Koszyk i płatności</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Koszyk:</div>
+          <ul class="feat">
+            <li>Zarządzanie stanem koszyka przez Zustand (globalny store)</li>
+            <li>Wysuwany panel (drawer) z listą produktów, ilościami i sumą</li>
+            <li>Aktualizacja ilości, usuwanie produktów w czasie rzeczywistym</li>
+            <li>Persystencja koszyka w sessionStorage</li>
+          </ul>
+          <div class="subtitle">Proces płatności (Stripe):</div>
+          <ul class="feat">
+            <li>Przekierowanie do Stripe Checkout — bezpieczna sesja płatności</li>
+            <li>Obsługa webhooków: potwierdzenie płatności → zapis zamówienia w Sanity</li>
+            <li>Strona sukcesu z numerem zamówienia po zakończeniu transakcji</li>
+          </ul>
+          <div class="subtitle">Zamówienia:</div>
+          <ul class="feat">
+            <li>Historia zamówień z filtrowaniem po statusie</li>
+            <li>Szczegóły zamówienia: produkty, ilości, ceny, adres dostawy</li>
+            <li>Statusy: Pending → Paid → Shipped → Delivered</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="arch-box">
+            <div style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;margin-bottom:4px;">PRZEPŁYW PŁATNOŚCI</div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>1. Koszyk → Checkout</h4><p>Użytkownik klika „Kup teraz" → Server Action tworzy sesję Stripe</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>2. Stripe Checkout</h4><p>Bezpieczna strona płatności Stripe z danymi karty</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>3. Webhook → Sanity</h4><p>checkout.session.completed → zapis zamówienia w CMS</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>4. Strona sukcesu</h4><p>Potwierdzenie zamówienia z numerem referencyjnym</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 7: SYSTEM RECENZJI
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">7 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div>
+          <div class="section-title">System recenzji</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Funkcjonalność:</div>
+          <ul class="feat">
+            <li>Ocena produktów w skali 1–5 gwiazdek (komponent StarRating)</li>
+            <li>Formularz recenzji z polem tekstowym dostępny po zalogowaniu (Clerk)</li>
+            <li>Lista recenzji widoczna na stronie każdego produktu</li>
+          </ul>
+          <div class="subtitle">Dane w Sanity CMS:</div>
+          <ul class="feat">
+            <li>Schemat recenzji: referencja do produktu, nazwa klienta, ocena, tekst, clerkUserId, data</li>
+            <li>GROQ query: REVIEWS_BY_PRODUCT_QUERY — pobieranie recenzji dla produktu</li>
+            <li>API endpoint: POST <code style="background:#eee;padding:1px 4px;border-radius:3px;font-size:11px">/api/reviews</code> (dodaj), DELETE <code style="background:#eee;padding:1px 4px;border-radius:3px;font-size:11px">/api/reviews/[id]</code> (usuń)</li>
+          </ul>
+          <div class="subtitle">Panel admina:</div>
+          <ul class="feat">
+            <li>Tabela wszystkich recenzji z filtrowaniem i sortowaniem</li>
+            <li>Możliwość usunięcia recenzji przez administratora</li>
+            <li>Uwierzytelnianie przez Clerk — tylko zalogowani adminowie</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="highlight-box">
+            <h3>Schemat danych – recenzja</h3>
+            <ul>
+              <li>product → referencja do dokumentu produktu</li>
+              <li>customerName → string (wyświetlana nazwa)</li>
+              <li>rating → number (1–5)</li>
+              <li>text → text (treść recenzji)</li>
+              <li>clerkUserId → string (identyfikacja autora)</li>
+              <li>createdAt → datetime</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Korzyści dla użytkownika</h3>
+            <ul>
+              <li>Wiarygodna ocena produktów przez rzeczywistych kupujących</li>
+              <li>Pomoc w decyzji zakupowej</li>
+              <li>Budowanie zaufania do sklepu</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 8: PANEL ADMINISTRACYJNY
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">8 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div>
+          <div class="section-title">Panel administracyjny</div>
+          <div class="gold-line"></div>
+          <div class="subtitle">Zarządzanie produktami:</div>
+          <ul class="feat">
+            <li>Lista produktów z edycją ceny, stanu magazynowego i zdjęć</li>
+            <li>Dodawanie nowych produktów bezpośrednio w panelu (Sanity)</li>
+          </ul>
+          <div class="subtitle">Zarządzanie zamówieniami:</div>
+          <ul class="feat">
+            <li>Tabela zamówień z paginacją, filtrowaniem po statusie i dacie</li>
+            <li>Zmiana statusu zamówienia: Pending → Paid → Shipped → Delivered</li>
+            <li>Szczegóły zamówienia: klient, produkty, kwota, adres</li>
+          </ul>
+          <div class="subtitle">Analityka AI Insights:</div>
+          <ul class="feat">
+            <li>Automatyczne obliczanie trendów sprzedaży (7 dni vs poprzednie 7 dni)</li>
+            <li>Alerty o niskich stanach magazynowych — produkty wymagające uzupełnienia</li>
+            <li>Identyfikacja wolno rotujących produktów z rekomendacjami promocji</li>
+            <li>Lista zamówień nieodrealizowanych (oczekujących ponad 2 dni)</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="arch-box">
+            <div style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;margin-bottom:4px;">MODUŁY PANELU ADMINA</div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>/admin — Dashboard</h4><p>Karty ze statystykami + karta AI Insights</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>/admin/inventory</h4><p>Zarządzanie produktami i stanami magazynowymi</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>/admin/orders</h4><p>Lista i szczegóły zamówień z możliwością zmiany statusu</p></div>
+            </div>
+            <div class="arch-layer">
+              <div class="arch-layer-dot"></div>
+              <div><h4>/admin/reviews</h4><p>Moderacja recenzji produktów — przeglądanie i usuwanie</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 9: STOS TECHNOLOGICZNY
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">9 / 10</span>
+    </div>
+    <div class="slide-body">
+      <div class="section-title">Stos technologiczny</div>
+      <div class="gold-line"></div>
+      <div class="two-col" style="height:calc(100% - 80px)">
+        <div>
+          <div class="subtitle">Technologie:</div>
+          <div class="tech-grid">
+            <div class="tech-badge highlight">Next.js<span class="ver">v16.2</span></div>
+            <div class="tech-badge highlight">React<span class="ver">v19</span></div>
+            <div class="tech-badge highlight">TypeScript<span class="ver">v5</span></div>
+            <div class="tech-badge highlight">Claude AI<span class="ver">Sonnet 4.5</span></div>
+            <div class="tech-badge">Sanity CMS<span class="ver">v4</span></div>
+            <div class="tech-badge">Clerk Auth<span class="ver">v6</span></div>
+            <div class="tech-badge">Stripe<span class="ver">v22</span></div>
+            <div class="tech-badge">Tailwind<span class="ver">v4</span></div>
+            <div class="tech-badge">Zustand<span class="ver">v5</span></div>
+            <div class="tech-badge">Vercel AI SDK<span class="ver">v7</span></div>
+            <div class="tech-badge">Recharts<span class="ver">v2</span></div>
+            <div class="tech-badge">Radix UI<span class="ver">v1</span></div>
+          </div>
+          <div class="subtitle" style="margin-top:16px">Uzasadnienie wyboru:</div>
+          <ul class="feat">
+            <li>Next.js 16 + React 19 — Server Components, szybkość, SEO</li>
+            <li>Sanity CMS — elastyczny schemat, Live API, wbudowany Sanity Studio</li>
+            <li>Clerk — gotowe UI logowania, zarządzanie sesjami, webhooks</li>
+          </ul>
+        </div>
+        <div>
+          <div class="subtitle">Główne moduły:</div>
+          <div class="card" style="margin-bottom:10px">
+            <h3>Frontend</h3>
+            <ul>
+              <li>Strona główna z carousel i filtrami produktów</li>
+              <li>Strona produktu z galerią i recenzjami</li>
+              <li>Koszyk (drawer), checkout, historia zamówień</li>
+              <li>Chat AI (pływający przycisk + panel rozmowy)</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-bottom:10px">
+            <h3>Backend / API</h3>
+            <ul>
+              <li>Server Actions — tworzenie sesji Stripe</li>
+              <li>Webhook endpoint — obsługa płatności Stripe</li>
+              <li>API recenzji — POST/DELETE z autoryzacją Clerk</li>
+              <li>API AI Insights — analiza danych sprzedażowych</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>System designu „Forma"</h3>
+            <ul>
+              <li>Ciepłe neutralne kolory (OKLch hue 75)</li>
+              <li>Akcent terakoty/gliny — tryb jasny i ciemny</li>
+              <li>Zaokrąglenia 0.5rem, pełna obsługa dark mode</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SLIDE 10: DZIĘKUJĘ
+  ════════════════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div class="slide-header">
+      <span class="logo-text">NexoraApp</span>
+      <span class="page-num">10 / 10</span>
+    </div>
+    <div class="thanks-body">
+      <div class="thanks-title">Dziękuję</div>
+      <div style="width:120px;height:5px;background:var(--gold);border-radius:3px;margin:16px 0;"></div>
+      <p style="font-size:16px;color:var(--gray);text-align:center;line-height:1.8">
+        NexoraApp — platforma e-commerce z asystentem AI dla sklepu meblowego premium<br>
+        Next.js 16 · Sanity CMS · Clerk · Stripe · Claude Sonnet 4.5
+      </p>
+    </div>
+    <div class="slide-footer">
+      <div class="univ"><div class="univ-badge">UV</div>UNIWERSYTET VIZJA</div>
+      <span>www.vizja.pl</span>
+    </div>
+  </div>
+
+</div><!-- /presentation -->
+
+<!-- ─── NAVIGATION ─── -->
+<div class="nav-controls">
+  <button class="nav-btn" id="btnPrev" onclick="changeSlide(-1)">&#8592;</button>
+  <div class="nav-dots" id="dotContainer"></div>
+  <span class="nav-counter" id="counter">1 / 10</span>
+  <button class="nav-btn" id="btnNext" onclick="changeSlide(1)">&#8594;</button>
+</div>
+<div class="key-hint">← → lub klawisze strzałek</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 1;
+
+  const dotContainer = document.getElementById('dotContainer');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotContainer.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('s' + current).classList.remove('active');
+    dotContainer.children[current - 1].classList.remove('active');
+    current = Math.max(1, Math.min(TOTAL, n));
+    document.getElementById('s' + current).classList.add('active');
+    dotContainer.children[current - 1].classList.add('active');
+    document.getElementById('counter').textContent = current + ' / ' + TOTAL;
+    document.getElementById('btnPrev').disabled = current === 1;
+    document.getElementById('btnNext').disabled = current === TOTAL;
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+  });
+
+  goTo(1);
+</script>
+</body>
+</html>

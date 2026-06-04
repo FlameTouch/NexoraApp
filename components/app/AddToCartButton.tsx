@@ -33,7 +33,7 @@ export function AddToCartButton({
   const handleAdd = () => {
     if (quantityInCart < stock) {
       addItem({ productId, name, price, image }, 1);
-      toast.success(`Added ${name}`);
+      toast.success(`Added to cart`);
     }
   };
 
@@ -43,44 +43,38 @@ export function AddToCartButton({
     }
   };
 
-  // Out of stock
   if (isOutOfStock) {
     return (
-      <Button
-        disabled
-        variant="secondary"
-        className={cn("h-11 w-full", className)}
-      >
+      <Button disabled variant="secondary" className={cn("h-10 w-full text-sm", className)}>
         Out of Stock
       </Button>
     );
   }
 
-  // Not in cart - show Add to Basket button
   if (quantityInCart === 0) {
     return (
-      <Button onClick={handleAdd} className={cn("h-11 w-full", className)}>
-        <ShoppingBag className="mr-2 h-4 w-4" />
-        Add to Basket
+      <Button onClick={handleAdd} className={cn("h-10 w-full gap-2 text-sm", className)}>
+        <ShoppingBag className="h-4 w-4" />
+        Add to Cart
       </Button>
     );
   }
 
-  // In cart - show quantity controls
   return (
     <div
       className={cn(
-        "flex h-11 w-full items-center rounded-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900",
+        "flex h-10 w-full items-center overflow-hidden rounded-lg border border-border bg-card",
         className,
       )}
     >
       <Button
         variant="ghost"
         size="icon"
-        className="h-full flex-1 rounded-r-none"
+        className="h-full flex-1 rounded-none border-r border-border"
         onClick={handleDecrement}
+        aria-label="Remove one"
       >
-        <Minus className="h-4 w-4" />
+        <Minus className="h-3.5 w-3.5" />
       </Button>
       <span className="flex-1 text-center text-sm font-semibold tabular-nums">
         {quantityInCart}
@@ -88,11 +82,12 @@ export function AddToCartButton({
       <Button
         variant="ghost"
         size="icon"
-        className="h-full flex-1 rounded-l-none disabled:opacity-20"
+        className="h-full flex-1 rounded-none border-l border-border disabled:opacity-30"
         onClick={handleAdd}
         disabled={isAtMax}
+        aria-label="Add one more"
       >
-        <Plus className="h-4 w-4" />
+        <Plus className="h-3.5 w-3.5" />
       </Button>
     </div>
   );

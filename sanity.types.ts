@@ -13,6 +13,43 @@
  */
 
 // Source: schema.json
+export type FilterConfig = {
+  _id: string;
+  _type: "filterConfig";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  materials?: Array<{
+    value?: string;
+    label?: string;
+    _key: string;
+  }>;
+  colors?: Array<{
+    value?: string;
+    label?: string;
+    _key: string;
+  }>;
+};
+
+export type Review = {
+  _id: string;
+  _type: "review";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  product?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "product";
+  };
+  customerName?: string;
+  rating?: number;
+  text?: string;
+  clerkUserId?: string;
+  createdAt?: string;
+};
+
 export type Order = {
   _id: string;
   _type: "order";
@@ -69,8 +106,8 @@ export type Product = {
     _weak?: boolean;
     [internalGroqTypeReferenceTo]?: "category";
   };
-  material?: "wood" | "metal" | "fabric" | "leather" | "glass";
-  color?: "black" | "white" | "oak" | "walnut" | "grey" | "natural";
+  material?: Array<string>;
+  color?: Array<string>;
   dimensions?: string;
   images?: Array<{
     asset?: {
@@ -384,8 +421,8 @@ export type ALL_PRODUCTS_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   dimensions: string | null;
   stock: number | null;
   featured: boolean | null;
@@ -433,8 +470,8 @@ export type PRODUCTS_BY_CATEGORY_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: PRODUCT_BY_SLUG_QUERY
@@ -458,8 +495,8 @@ export type PRODUCT_BY_SLUG_QUERYResult = {
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   dimensions: string | null;
   stock: number | null;
   featured: boolean | null;
@@ -485,8 +522,8 @@ export type SEARCH_PRODUCTS_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: FILTER_PRODUCTS_BY_NAME_QUERY
@@ -508,8 +545,8 @@ export type FILTER_PRODUCTS_BY_NAME_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: FILTER_PRODUCTS_BY_PRICE_ASC_QUERY
@@ -531,8 +568,8 @@ export type FILTER_PRODUCTS_BY_PRICE_ASC_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: FILTER_PRODUCTS_BY_PRICE_DESC_QUERY
@@ -554,8 +591,8 @@ export type FILTER_PRODUCTS_BY_PRICE_DESC_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: FILTER_PRODUCTS_BY_RELEVANCE_QUERY
@@ -577,8 +614,8 @@ export type FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   stock: number | null;
 }>;
 // Variable: PRODUCTS_BY_IDS_QUERY
@@ -643,8 +680,8 @@ export type AI_SEARCH_PRODUCTS_QUERYResult = Array<{
     title: string | null;
     slug: string | null;
   } | null;
-  material: "fabric" | "glass" | "leather" | "metal" | "wood" | null;
-  color: "black" | "grey" | "natural" | "oak" | "walnut" | "white" | null;
+  material: Array<string> | null;
+  color: Array<string> | null;
   dimensions: string | null;
   stock: number | null;
   featured: boolean | null;

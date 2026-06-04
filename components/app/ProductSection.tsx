@@ -10,16 +10,25 @@ import type {
   FILTER_PRODUCTS_BY_NAME_QUERYResult,
 } from "@/sanity.types";
 
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
 interface ProductSectionProps {
   categories: ALL_CATEGORIES_QUERYResult;
   products: FILTER_PRODUCTS_BY_NAME_QUERYResult;
   searchQuery: string;
+  colors?: FilterOption[];
+  materials?: FilterOption[];
 }
 
 export function ProductSection({
   categories,
   products,
   searchQuery,
+  colors,
+  materials,
 }: ProductSectionProps) {
   const [filtersOpen, setFiltersOpen] = useState(true);
 
@@ -70,7 +79,7 @@ export function ProductSection({
             filtersOpen ? "w-full lg:w-72 lg:opacity-100" : "hidden lg:hidden"
           }`}
         >
-          <ProductFilters categories={categories} />
+          <ProductFilters categories={categories} colors={colors} materials={materials} />
         </aside>
 
         {/* Product Grid - expands to full width when filters hidden */}

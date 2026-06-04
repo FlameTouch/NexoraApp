@@ -21,33 +21,31 @@ export function CartSummary({ hasStockIssues = false }: CartSummaryProps) {
   if (totalItems === 0) return null;
 
   return (
-    <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
-      <div className="flex justify-between text-base font-medium text-zinc-900 dark:text-zinc-100">
+    <div className="shrink-0 border-t border-border bg-card p-4">
+      <div className="flex items-center justify-between text-sm font-semibold text-foreground">
         <span>Subtotal</span>
-        <span>{formatPrice(totalPrice)}</span>
+        <span className="text-base">{formatPrice(totalPrice)}</span>
       </div>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-1 text-xs text-muted-foreground">
         Shipping calculated at checkout
       </p>
-      <div className="mt-4">
+      <div className="mt-4 space-y-2">
         {hasStockIssues ? (
-          <Button disabled className="w-full">
-            Resolve stock issues to checkout
+          <Button disabled className="w-full text-sm">
+            Resolve stock issues first
           </Button>
         ) : (
-          <Button asChild className="w-full">
+          <Button asChild className="w-full text-sm">
             <Link href="/checkout" onClick={() => closeCart()}>
-              Checkout
+              Proceed to Checkout
             </Link>
           </Button>
         )}
-      </div>
-      <div className="mt-3 text-center">
         <Link
           href="/"
-          className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+          className="block text-center text-xs text-muted-foreground transition-colors hover:text-accent"
         >
-          Continue Shopping →
+          Continue Shopping
         </Link>
       </div>
     </div>

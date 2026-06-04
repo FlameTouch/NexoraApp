@@ -9,8 +9,8 @@ import { LOW_STOCK_THRESHOLD } from "@/lib/constants/stock";
 const PRODUCT_FILTER_CONDITIONS = `
   _type == "product"
   && ($categorySlug == "" || category->slug.current == $categorySlug)
-  && ($color == "" || color == $color)
-  && ($material == "" || material == $material)
+  && (count($colors) == 0 || color in $colors || count(color[@ in $colors]) > 0)
+  && (count($materials) == 0 || material in $materials || count(material[@ in $materials]) > 0)
   && ($minPrice == 0 || price >= $minPrice)
   && ($maxPrice == 0 || price <= $maxPrice)
   && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")
@@ -37,7 +37,9 @@ const FILTERED_PRODUCT_PROJECTION = `{
   },
   material,
   color,
-  stock
+  stock,
+  "reviewCount": count(*[_type == "review" && product._ref == ^._id]),
+  "reviewAvg": math::avg(*[_type == "review" && product._ref == ^._id].rating)
 }`;
 
 /** Scoring for relevance-based search */
@@ -171,7 +173,9 @@ export const PRODUCT_BY_SLUG_QUERY = defineQuery(`*[
   dimensions,
   stock,
   featured,
-  assemblyRequired
+  assemblyRequired,
+  "reviewCount": count(*[_type == "review" && product._ref == ^._id]),
+  "reviewAvg": math::avg(*[_type == "review" && product._ref == ^._id].rating)
 }`);
 
 // ============================================
@@ -327,8 +331,8 @@ export const AI_SEARCH_PRODUCTS_QUERY = defineQuery(`*[
     || category->title match $searchQuery + "*"
   )
   && ($categorySlug == "" || category->slug.current == $categorySlug)
-  && ($material == "" || material == $material)
-  && ($color == "" || color == $color)
+  && ($material == "" || material == $material || $material in material)
+  && ($color == "" || color == $color || $color in color)
   && ($minPrice == 0 || price >= $minPrice)
   && ($maxPrice == 0 || price <= $maxPrice)
 ] | order(name asc) [0...20] {

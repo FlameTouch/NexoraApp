@@ -1,7 +1,7 @@
 import { CheckoutClient } from "./CheckoutClient";
 
 export const metadata = {
-    title: "Checkout | Furniture Shop",
+    title: "Checkout | Nexora",
     description: "Complete your purchase",
 };
 

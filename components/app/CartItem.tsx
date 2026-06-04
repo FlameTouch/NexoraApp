@@ -27,14 +27,14 @@ export function CartItem({ item, stockInfo }: CartItemProps) {
   return (
     <div
       className={cn(
-        "flex gap-4 py-4",
-        hasIssue && "rounded-lg bg-red-50 p-3 dark:bg-red-950/30",
+        "flex gap-3 py-4",
+        hasIssue && "rounded-lg border border-destructive/20 bg-destructive/5 p-3",
       )}
     >
       {/* Image */}
       <div
         className={cn(
-          "relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800",
+          "relative h-18 w-18 shrink-0 overflow-hidden rounded-lg bg-secondary",
           isOutOfStock && "opacity-50",
         )}
       >
@@ -44,10 +44,10 @@ export function CartItem({ item, stockInfo }: CartItemProps) {
             alt={item.name}
             fill
             className="object-cover"
-            sizes="80px"
+            sizes="72px"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
             No image
           </div>
         )}
@@ -55,12 +55,12 @@ export function CartItem({ item, stockInfo }: CartItemProps) {
 
       {/* Details */}
       <div className="flex flex-1 flex-col">
-        <div className="flex justify-between">
+        <div className="flex items-start justify-between gap-2">
           <Link
             href={`/products/${item.productId}`}
             className={cn(
-              "font-medium text-zinc-900 hover:text-zinc-600 dark:text-zinc-100 dark:hover:text-zinc-300",
-              isOutOfStock && "text-zinc-400 dark:text-zinc-500",
+              "text-sm font-semibold leading-snug text-foreground transition-colors hover:text-accent",
+              isOutOfStock && "text-muted-foreground",
             )}
           >
             {item.name}
@@ -68,23 +68,22 @@ export function CartItem({ item, stockInfo }: CartItemProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-zinc-400 hover:text-red-500"
+            className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
             onClick={() => removeItem(item.productId)}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-3.5 w-3.5" />
             <span className="sr-only">Remove {item.name}</span>
           </Button>
         </div>
 
-        <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+        <p className="mt-0.5 text-sm font-bold text-foreground">
           {formatPrice(item.price)}
         </p>
 
-        {/* Stock Badge & Quantity Controls */}
-        <div className="mt-2 flex flex-row justify-between items-center gap-2">
+        <div className="mt-2 flex items-center justify-between gap-2">
           <StockBadge productId={item.productId} stock={currentStock} />
           {!isOutOfStock && (
-            <div className="w-32 flex self-end ml-auto">
+            <div className="w-28 shrink-0">
               <AddToCartButton
                 productId={item.productId}
                 name={item.name}

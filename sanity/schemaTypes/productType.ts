@@ -42,7 +42,7 @@ export const productType = defineType({
       name: "price",
       type: "number",
       group: "details",
-      description: "Price in GBP (e.g., 599.99)",
+      description: "Price in USD (e.g., 599.99)",
       validation: (rule) => [
         rule.required().error("Price is required"),
         rule.positive().error("Price must be a positive number"),
@@ -57,20 +57,20 @@ export const productType = defineType({
     }),
     defineField({
       name: "material",
-      type: "string",
+      type: "array",
+      of: [{ type: "string" }],
       group: "details",
       options: {
         list: MATERIALS_SANITY_LIST,
-        layout: "radio",
       },
     }),
     defineField({
       name: "color",
-      type: "string",
+      type: "array",
+      of: [{ type: "string" }],
       group: "details",
       options: {
         list: COLORS_SANITY_LIST,
-        layout: "radio",
       },
     }),
     defineField({
@@ -131,7 +131,7 @@ export const productType = defineType({
     prepare({ title, subtitle, media, price }) {
       return {
         title,
-        subtitle: `${subtitle ? subtitle + " • " : ""}£${price ?? 0}`,
+        subtitle: `${subtitle ? subtitle + " • " : ""}$${price ?? 0}`,
         media,
       };
     },

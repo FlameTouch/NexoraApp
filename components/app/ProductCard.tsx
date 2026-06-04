@@ -3,41 +3,37 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { cn, formatPrice } from "@/lib/utils";
 import { AddToCartButton } from "@/components/app/AddToCartButton";
 import { StockBadge } from "@/components/app/StockBadge";
+import { StarRating } from "@/components/app/StarRating";
 import type { FILTER_PRODUCTS_BY_NAME_QUERYResult } from "@/sanity.types";
 
-type Product = FILTER_PRODUCTS_BY_NAME_QUERYResult[number];
+type BaseProduct = FILTER_PRODUCTS_BY_NAME_QUERYResult[number];
+type Product = BaseProduct & { reviewCount?: number; reviewAvg?: number | null };
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const [hoveredImageIndex, setHoveredImageIndex] = useState<number | null>(
-    null,
-  );
+  const [hoveredImageIndex, setHoveredImageIndex] = useState<number | null>(null);
 
   const images = product.images ?? [];
   const mainImageUrl = images[0]?.asset?.url;
   const displayedImageUrl =
-    hoveredImageIndex !== null
-      ? images[hoveredImageIndex]?.asset?.url
-      : mainImageUrl;
+    hoveredImageIndex !== null ? images[hoveredImageIndex]?.asset?.url : mainImageUrl;
 
   const stock = product.stock ?? 0;
   const isOutOfStock = stock <= 0;
   const hasMultipleImages = images.length > 1;
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-sm ring-1 ring-zinc-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10 dark:hover:shadow-zinc-950/50">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
       <Link href={`/products/${product.slug}`} className="block">
         <div
           className={cn(
-            "relative overflow-hidden bg-linear-to-br from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-900",
+            "relative overflow-hidden bg-secondary",
             hasMultipleImages ? "aspect-square" : "aspect-4/5",
           )}
         >
@@ -46,57 +42,50 @@ export function ProductCard({ product }: ProductCardProps) {
               src={displayedImageUrl}
               alt={product.name ?? "Product image"}
               fill
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-zinc-400">
-              <svg
-                className="h-16 w-16 opacity-30"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
+            <div className="flex h-full items-center justify-center text-muted-foreground/30">
+              <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
           )}
-          {/* Gradient overlay for text contrast */}
-          <div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+          {/* Overlay on hover */}
+          <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/5" />
+
+          {/* Out of stock badge */}
           {isOutOfStock && (
-            <Badge
-              variant="destructive"
-              className="absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium shadow-lg"
-            >
-              Out of Stock
-            </Badge>
+            <div className="absolute left-0 right-0 top-0 flex items-center justify-center bg-foreground/80 py-1.5 backdrop-blur-sm">
+              <span className="text-xs font-medium tracking-wide text-background uppercase">
+                Out of Stock
+              </span>
+            </div>
           )}
-          {product.category && (
-            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-sm dark:bg-zinc-900/90 dark:text-zinc-300">
+
+          {/* Category chip */}
+          {product.category && !isOutOfStock && (
+            <span className="absolute left-2.5 top-2.5 rounded-md bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-sm">
               {product.category.title}
             </span>
           )}
         </div>
       </Link>
 
-      {/* Thumbnail strip - only show if multiple images */}
+      {/* Thumbnail strip */}
       {hasMultipleImages && (
-        <div className="flex gap-2 border-t border-zinc-100 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
+        <div className="flex gap-1.5 border-t border-border bg-muted/30 p-2">
           {images.map((image, index) => (
             <button
               key={image._key ?? index}
               type="button"
               className={cn(
-                "relative h-14 flex-1 overflow-hidden rounded-lg transition-all duration-200",
+                "relative h-12 flex-1 overflow-hidden rounded-md transition-all duration-200",
                 hoveredImageIndex === index
-                  ? "ring-2 ring-zinc-900 ring-offset-2 dark:ring-white dark:ring-offset-zinc-900"
-                  : "opacity-50 hover:opacity-100",
+                  ? "ring-2 ring-accent ring-offset-1"
+                  : "opacity-40 hover:opacity-80",
               )}
               onMouseEnter={() => setHoveredImageIndex(index)}
               onMouseLeave={() => setHoveredImageIndex(null)}
@@ -104,10 +93,10 @@ export function ProductCard({ product }: ProductCardProps) {
               {image.asset?.url && (
                 <Image
                   src={image.asset.url}
-                  alt={`${product.name} - view ${index + 1}`}
+                  alt={`${product.name} view ${index + 1}`}
                   fill
                   className="object-cover"
-                  sizes="100px"
+                  sizes="80px"
                 />
               )}
             </button>
@@ -115,21 +104,39 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       )}
 
-      <CardContent className="flex grow flex-col justify-between gap-2 p-5">
-        <Link href={`/products/${product.slug}`} className="block">
-          <h3 className="line-clamp-2 text-base font-semibold leading-tight text-zinc-900 transition-colors group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-zinc-300">
-            {product.name}
-          </h3>
-        </Link>
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-            {formatPrice(product.price)}
-          </p>
-          <StockBadge productId={product._id} stock={stock} />
-        </div>
-      </CardContent>
+      {/* Content */}
+      <div className="flex grow flex-col gap-3 p-4">
+        <div className="flex-1">
+          <Link href={`/products/${product.slug}`} className="block">
+            <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-accent">
+              {product.name}
+            </h3>
+          </Link>
 
-      <CardFooter className="mt-auto p-5 pt-0">
+          {/* Rating row */}
+          {product.reviewCount != null && product.reviewCount > 0 ? (
+            <div className="mt-1.5 flex items-center gap-1.5">
+              <StarRating
+                value={Math.round(product.reviewAvg ?? 0)}
+                readonly
+                size="xs"
+              />
+              <span className="text-[11px] text-muted-foreground">
+                ({product.reviewCount})
+              </span>
+            </div>
+          ) : (
+            <p className="mt-1.5 text-[11px] text-muted-foreground/60">No reviews yet</p>
+          )}
+
+          <div className="mt-2 flex items-baseline justify-between">
+            <p className="text-lg font-bold tracking-tight text-foreground">
+              {formatPrice(product.price)}
+            </p>
+            <StockBadge productId={product._id} stock={stock} />
+          </div>
+        </div>
+
         <AddToCartButton
           productId={product._id}
           name={product.name ?? "Unknown Product"}
@@ -137,7 +144,7 @@ export function ProductCard({ product }: ProductCardProps) {
           image={mainImageUrl ?? undefined}
           stock={stock}
         />
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }

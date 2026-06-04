@@ -2,47 +2,88 @@ import Link from "next/link";
 import { AddToCartButton } from "@/components/app/AddToCartButton";
 import { AskAISimilarButton } from "@/components/app/AskAISimilarButton";
 import { StockBadge } from "@/components/app/StockBadge";
+import { StarRating } from "@/components/app/StarRating";
 import { formatPrice } from "@/lib/utils";
 import type { PRODUCT_BY_SLUG_QUERYResult } from "@/sanity.types";
 
+type BaseProduct = NonNullable<PRODUCT_BY_SLUG_QUERYResult>;
+type ProductWithReviews = BaseProduct & {
+  reviewCount?: number;
+  reviewAvg?: number | null;
+};
+
 interface ProductInfoProps {
-  product: NonNullable<PRODUCT_BY_SLUG_QUERYResult>;
+  product: ProductWithReviews;
 }
 
 export function ProductInfo({ product }: ProductInfoProps) {
   const imageUrl = product.images?.[0]?.asset?.url;
 
+  const materialStr = Array.isArray(product.material)
+    ? product.material.join(", ")
+    : (product.material as string | null | undefined) ?? "";
+  const colorStr = Array.isArray(product.color)
+    ? product.color.join(", ")
+    : (product.color as string | null | undefined) ?? "";
+
+  const specs = [
+    materialStr && { label: "Material", value: materialStr },
+    colorStr && { label: "Color", value: colorStr },
+    product.dimensions && { label: "Dimensions", value: product.dimensions },
+    product.assemblyRequired !== null && {
+      label: "Assembly",
+      value: product.assemblyRequired ? "Required" : "Not required",
+    },
+  ].filter(Boolean) as { label: string; value: string }[];
+
   return (
-    <div className="flex flex-col">
-      {/* Category */}
+    <div className="flex flex-col gap-6">
+      {/* Category breadcrumb */}
       {product.category && (
         <Link
           href={`/?category=${product.category.slug}`}
-          className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+          className="text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-accent"
         >
           {product.category.title}
         </Link>
       )}
 
       {/* Title */}
-      <h1 className="mt-2 text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+      <h1 className="text-3xl font-bold leading-tight tracking-tight text-foreground lg:text-4xl">
         {product.name}
       </h1>
 
+      {/* Rating summary */}
+      {product.reviewCount != null && product.reviewCount > 0 ? (
+        <div className="flex items-center gap-2">
+          <StarRating
+            value={Math.round(product.reviewAvg ?? 0)}
+            readonly
+            size="sm"
+          />
+          <span className="text-sm text-muted-foreground">
+            {(product.reviewAvg ?? 0).toFixed(1)} · {product.reviewCount}{" "}
+            {product.reviewCount === 1 ? "review" : "reviews"}
+          </span>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">No reviews yet</p>
+      )}
+
       {/* Price */}
-      <p className="mt-4 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
+      <p className="text-2xl font-bold text-foreground">
         {formatPrice(product.price)}
       </p>
 
       {/* Description */}
       {product.description && (
-        <p className="mt-4 text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {product.description}
         </p>
       )}
 
-      {/* Stock & Add to Cart */}
-      <div className="mt-6 flex flex-col gap-3">
+      {/* Actions */}
+      <div className="flex flex-col gap-2.5">
         <StockBadge productId={product._id} stock={product.stock ?? 0} />
         <AddToCartButton
           productId={product._id}
@@ -54,41 +95,17 @@ export function ProductInfo({ product }: ProductInfoProps) {
         <AskAISimilarButton productName={product.name ?? "this product"} />
       </div>
 
-      {/* Metadata */}
-      <div className="mt-6 space-y-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        {product.material && (
-          <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Material</span>
-            <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
-              {product.material}
-            </span>
-          </div>
-        )}
-        {product.color && (
-          <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Color</span>
-            <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
-              {product.color}
-            </span>
-          </div>
-        )}
-        {product.dimensions && (
-          <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Dimensions</span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {product.dimensions}
-            </span>
-          </div>
-        )}
-        {product.assemblyRequired !== null && (
-          <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Assembly</span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {product.assemblyRequired ? "Required" : "Not required"}
-            </span>
-          </div>
-        )}
-      </div>
+      {/* Specs table */}
+      {specs.length > 0 && (
+        <dl className="divide-y divide-border border-t border-border pt-6">
+          {specs.map(({ label, value }) => (
+            <div key={label} className="flex justify-between py-3 text-sm">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-medium capitalize text-foreground">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

@@ -14,63 +14,66 @@ export function Header() {
   const totalItems = useTotalItems();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-            The Furniture Store
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary transition-opacity group-hover:opacity-80">
+            <span className="text-xs font-bold text-primary-foreground tracking-tight">N</span>
+          </div>
+          <span className="text-base font-semibold tracking-tight text-foreground">
+            Nexora
           </span>
         </Link>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
-          {/* My Orders - Only when signed in */}
+        <div className="flex items-center gap-1.5">
           <SignedIn>
-            <Button asChild>
-              <Link href="/orders" className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                <span className="text-sm font-medium">My Orders</span>
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="hidden gap-1.5 text-sm sm:flex"
+            >
+              <Link href="/orders">
+                <Package className="h-4 w-4" />
+                Orders
               </Link>
             </Button>
           </SignedIn>
 
-          {/* AI Shopping Assistant */}
           {!isChatOpen && (
             <Button
               onClick={openChat}
-              className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-200/50 transition-all hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-amber-300/50 dark:shadow-amber-900/30 dark:hover:shadow-amber-800/40"
+              size="sm"
+              className="gap-1.5 bg-accent text-accent-foreground hover:bg-accent/90 shadow-sm"
             >
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm font-medium">Ask AI</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="text-sm">Ask AI</span>
             </Button>
           )}
 
-          {/* Cart Button */}
+          {/* Cart */}
           <Button
             variant="ghost"
             size="icon"
-            className="relative"
+            className="relative h-9 w-9"
             onClick={openCart}
           >
-            <ShoppingBag className="h-5 w-5" />
+            <ShoppingBag className="h-4.5 w-4.5" />
             {totalItems > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-foreground">
                 {totalItems > 99 ? "99+" : totalItems}
               </span>
             )}
-            <span className="sr-only">Open cart ({totalItems} items)</span>
+            <span className="sr-only">Cart ({totalItems})</span>
           </Button>
 
           {/* User */}
           <SignedIn>
             <UserButton
               afterSwitchSessionUrl="/"
-              appearance={{
-                elements: {
-                  avatarBox: "h-9 w-9",
-                },
-              }}
+              appearance={{ elements: { avatarBox: "h-8 w-8" } }}
             >
               <UserButton.MenuItems>
                 <UserButton.Link
@@ -83,8 +86,8 @@ export function Header() {
           </SignedIn>
           <SignedOut>
             <SignInButton mode="modal">
-              <Button variant="ghost" size="icon">
-                <User className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <User className="h-4 w-4" />
                 <span className="sr-only">Sign in</span>
               </Button>
             </SignInButton>

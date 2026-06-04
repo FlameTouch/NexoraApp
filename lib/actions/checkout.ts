@@ -2,8 +2,9 @@
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import Stripe from "stripe";
-import { client } from "@/sanity/lib/client";
+import { client, writeClient } from "@/sanity/lib/client";
 import { PRODUCTS_BY_IDS_QUERY } from "@/lib/sanity/queries/products";
+import { ORDER_BY_STRIPE_PAYMENT_ID_QUERY } from "@/lib/sanity/queries/orders";
 import { getOrCreateStripeCustomer } from "@/lib/actions/customer";
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -206,6 +207,112 @@ export async function createCheckoutSession(
       success: false,
       error: "Something went wrong. Please try again.",
     };
+  }
+}
+
+/**
+ * Creates an order in Sanity from a completed Stripe session.
+ * Called by the success page as a fallback for when the webhook
+ * hasn't fired yet (e.g. local development without Stripe CLI).
+ * Safe to call multiple times — idempotency check prevents duplicates.
+ */
+export async function createOrderFromSession(sessionId: string) {
+  try {
+    const { userId } = await auth();
+    if (!userId) return { success: false, error: "Not authenticated" };
+
+    // Retrieve session with line items and customer details
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["line_items", "customer_details"],
+    });
+
+    // Verify this session belongs to the current user
+    if (session.metadata?.clerkUserId !== userId) {
+      return { success: false, error: "Session not found" };
+    }
+
+    if (session.payment_status !== "paid") {
+      return { success: false, error: "Payment not completed" };
+    }
+
+    const stripePaymentId = session.payment_intent as string;
+
+    // Idempotency: skip if order already created by webhook
+    const existing = await client.fetch(ORDER_BY_STRIPE_PAYMENT_ID_QUERY, {
+      stripePaymentId,
+    });
+    if (existing) {
+      return { success: true, alreadyExisted: true };
+    }
+
+    const {
+      clerkUserId,
+      userEmail,
+      sanityCustomerId,
+      productIds: productIdsString,
+      quantities: quantitiesString,
+    } = session.metadata ?? {};
+
+    if (!clerkUserId || !productIdsString || !quantitiesString) {
+      return { success: false, error: "Missing session metadata" };
+    }
+
+    const productIds = productIdsString.split(",");
+    const quantities = quantitiesString.split(",").map(Number);
+    const lineItems = session.line_items?.data ?? [];
+
+    const orderItems = productIds.map((productId, index) => ({
+      _key: `item-${index}`,
+      product: { _type: "reference" as const, _ref: productId },
+      quantity: quantities[index],
+      priceAtPurchase: lineItems[index]?.amount_total
+        ? lineItems[index].amount_total / 100
+        : 0,
+    }));
+
+    const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+    const shippingAddress = session.customer_details?.address;
+    const address = shippingAddress
+      ? {
+          name: session.customer_details?.name ?? "",
+          line1: shippingAddress.line1 ?? "",
+          line2: shippingAddress.line2 ?? "",
+          city: shippingAddress.city ?? "",
+          postcode: shippingAddress.postal_code ?? "",
+          country: shippingAddress.country ?? "",
+        }
+      : undefined;
+
+    await writeClient.create({
+      _type: "order",
+      orderNumber,
+      ...(sanityCustomerId && {
+        customer: { _type: "reference", _ref: sanityCustomerId },
+      }),
+      clerkUserId,
+      email: userEmail ?? session.customer_details?.email ?? "",
+      items: orderItems,
+      total: (session.amount_total ?? 0) / 100,
+      status: "paid",
+      stripePaymentId,
+      address,
+      createdAt: new Date().toISOString(),
+    });
+
+    // Reduce stock
+    await productIds
+      .reduce(
+        (tx, productId, i) =>
+          tx.patch(productId, (p) => p.dec({ stock: quantities[i] })),
+        writeClient.transaction(),
+      )
+      .commit();
+
+    return { success: true, alreadyExisted: false };
+  } catch (error) {
+    console.error("createOrderFromSession error:", error);
+    return { success: false, error: "Failed to create order" };
   }
 }
 
